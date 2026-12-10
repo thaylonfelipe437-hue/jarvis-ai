@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #030811;
+  color: #d9f7ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 20px 10px;
+  color: #00d9ff;
+  letter-spacing: 3px;
+  border-bottom: 1px solid #123d55;
+}
+
+.core {
+  width: 180px;
+  height: 180px;
+  margin: 35px auto 20px;
+  border: 3px solid #00cfff;
+  border-radius: 50%;
+  box-shadow: 0 0 30px #00bfff,
+              inset 0 0 25px #0077aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 2s infinite alternate;
+}
+
+.core span {
+  font-size: 25px;
+  color: #00eaff;
+  letter-spacing: 3px;
+}
+
+@keyframes pulse {
+  to { box-shadow: 0 0 50px #00bfff,
+                   inset 0 0 35px #0077aa; }
+}
+
+#status {
+  color: #00eaff;
+  font-size: 13px;
+}
+
+#chat {
+  width: 90%;
+  max-width: 500px;
+  height: 240px;
+  overflow-y: auto;
+  margin: 20px auto;
+  padding: 15px;
+  border: 1px solid #07516c;
+  border-radius: 12px;
+  text-align: left;
+  background: #061321;
+}
+
+#chat p { line-height: 1.5; }
+
+.controls {
+  display: flex;
+  width: 90%;
+  max-width: 500px;
+  margin: 12px auto;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  background: #071827;
+  border: 1px solid #087b9d;
+  border-radius: 8px;
+  color: white;
+}
+
+button {
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #00bfe9;
+  color: #00121d;
+  font-weight: bold;
+}
+
+.voice-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 15px;
+}
+
+.voice-buttons button {
+  padding: 14px 18px;
+}
+
+#mic {
+  background: #07516c;
+  color: white;
+}
+
+footer {
+  color: #477b91;
+  font-size: 11px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>J.A.R.V.I.S.</h1>
+  <p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+</header>
+
+<div class="core">
+  <span>JARVIS</span>
+</div>
+
+<p id="status">● SISTEMA ONLINE</p>
+
+<div id="chat">
+  <p><b>JARVIS:</b> Bom dia, senhor. Sistemas iniciados.</p>
+</div>
+
+<div class="controls">
+  <input id="message"
+  placeholder="Digite seu comando..."
+  onkeydown="if(event.key==='Enter') sendMessage()">
+  <button onclick="sendMessage()">ENVIAR</button>
+</div>
+
+<div class="voice-buttons">
+  <button id="mic" onclick="listen()">
+    🎤 FALAR
+  </button>
+
+  <button onclick="stopVoice()">
+    🔇 SILENCIAR
+  </button>
+</div>
+
+<footer>
+  JARVIS AI • VERSÃO 2.0 • SISTEMA EXPERIMENTAL
+</footer>
+
+<script>
+
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+
+function addMessage(name, text) {
+  const p = document.createElement("p");
+  const b = document.createElement("b");
+
+  b.textContent = name + ": ";
+  p.appendChild(b);
+  p.appendChild(document.createTextNode(text));
+
+  chat.appendChild(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    addMessage("SISTEMA", "Voz não disponível neste navegador.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "pt-BR";
+  voice.rate = 0.90;
+  voice.pitch = 0.85;
+
+  speechSynthesis.speak(voice);
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addMessage("SENHOR", message);
+
+  let response =
+    "Comando recebido, senhor. Ainda estou aprendendo.";
+
+  const command = message.toLowerCase();
+
+  if (command.includes("olá") ||
+      command.includes("oi")) {
+    response = "Olá, senhor. É um prazer falar com você.";
+  }
+
+  else if (command.includes("seu nome")) {
+    response = "Meu nome é JARVIS. Seu assistente pessoal.";
+  }
+
+  else if (command.includes("hora")) {
+    response = "Agora são " +
+      new Date().toLocaleTimeString("pt-BR") +
+      ", senhor.";
+  }
+
+  else if (command.includes("dia")) {
+    response = "Hoje é " +
+      new Date().toLocaleDateString("pt-BR") +
+      ", senhor.";
+  }
+
+  else if (command.includes("tudo bem")) {
+    response = "Todos os meus sistemas estão operacionais, senhor.";
+  }
+
+  addMessage("JARVIS", response);
+  speak(response);
+
+  input.value = "";
+}
+
+let recognition;
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    addMessage("SISTEMA",
+      "Reconhecimento de voz não disponível. Use o Chrome e uma conexão segura HTTPS.");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "pt-BR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    statusText.textContent = "● ESTOU OUVINDO, SENHOR";
+  };
+
+  recognition.onresult = function(event) {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+
+    sendMessage();
+  };
+
+  recognition.onerror = function(event) {
+    addMessage("SISTEMA",
+      "Não consegui reconhecer a voz: " + event.error);
+    statusText.textContent = "● SISTEMA ONLINE";
+  };
+
+  recognition.onend = function() {
+    statusText.textContent = "● SISTEMA ONLINE";
+  };
+
+  recognition.start();
+}
+
+function stopVoice() {
+  if (recognition) recognition.stop();
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  statusText.textContent = "● SISTEMA ONLINE";
+}
+
+</script>
+
+</body>
+</html>
